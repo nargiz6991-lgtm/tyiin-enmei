@@ -1,0 +1,30 @@
+# Render Blueprint: веб-кызмат + PostgreSQL базасы бир баскыч менен түзүлөт
+services:
+  - type: web
+    name: tyiyn-enmei
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: TEACHER_PASSWORD
+        sync: false          # Render сизден сырсөздү сурайт
+      - key: SESSION_SECRET
+        generateValue: true  # Render өзү кокус маани түзөт
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tyiyn-enmei-db
+          property: connectionString
+
+databases:
+  - name: tyiyn-enmei-db
+    plan: free
+    region: frankfurt
+    databaseName: tyiyn_enmei
+    user: tyiyn
