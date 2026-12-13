@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#7a0f22">
+  <meta name="description" content="Тыйын эңмей — Тарых жарышы: тарых сабагы үчүн көп оюнчулуу 3D ат жарышы">
+  <title>Тыйын эңмей — Тарых жарышы</title>
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js" } }</script>
+</head>
+<body>
+  <canvas id="world"></canvas>
+
+  <div id="loader">
+    <img src="/img/logo.svg" alt="" class="spin">
+    <p>Жайлоо даярдалууда…</p>
+  </div>
+
+  <div id="topbar">
+    <button class="icon-btn" id="btn-sound" title="Үн">🔊</button>
+    <span id="net" class="net" title="Байланыш"></span>
+  </div>
+
+  <!-- ============================ БАШКЫ БЕТ ============================ -->
+  <section class="screen" id="screen-home">
+    <div class="home-col">
+    <header class="hero-title">
+      <img src="/img/logo.svg" alt="" class="logo">
+      <h1><span>ТЫЙЫН ЭҢМЕЙ</span><small>ТАРЫХ ЖАРЫШЫ</small></h1>
+      <div class="ornament-line"></div>
+    </header>
+    <nav class="menu">
+      <button class="btn btn-gold big" data-go="join">🐎 ОЮНГА КИРҮҮ</button>
+      <button class="btn btn-red" data-go="teacher">📜 МУГАЛИМ БӨЛҮМҮ</button>
+      <button class="btn btn-blue" data-action="rules">📖 ОЮН ЭРЕЖЕСИ</button>
+      <button class="btn btn-green" data-go="results">🏆 ЖЫЙЫНТЫКТАР</button>
+      <button class="btn btn-ghost hidden" id="btn-resume">↩ Жарышка кайра кошулуу</button>
+    </nav>
+    </div>
+    <footer class="foot">Кыргыз элинин улуттук ат оюну — тарых сабагында</footer>
+  </section>
+
+  <!-- ============================ КАТТАЛУУ ============================ -->
+  <section class="screen" id="screen-join">
+    <div class="card panel narrow">
+      <button class="back" data-go="home">← Артка</button>
+      <h2>Окуучунун катталуусу</h2>
+      <form id="join-form" autocomplete="off">
+        <label>Атыңыз
+          <input id="j-name" maxlength="24" placeholder="Мисалы: Айбек" required>
+        </label>
+        <label>Классыңыз</label>
+        <div class="row">
+          <select id="j-grade"></select>
+          <select id="j-letter"></select>
+        </div>
+        <label>Оюн коду (мугалимден)
+          <input id="j-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="• • • • • •" class="code-input" required>
+        </label>
+        <p class="err" id="join-err"></p>
+        <button class="btn btn-gold big wide" type="submit">КИЙИНКИ: АТ ТАНДОО →</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== АТ ЖАНА ЧАБАНДЕС ТАНДОО ===================== -->
+  <section class="screen" id="screen-pick">
+    <div class="pick-panel card">
+      <button class="back" data-go="join">← Артка</button>
+      <h2>Күлүгүңдү танда</h2>
+      <div class="sel-name" id="pick-horse-name"></div>
+      <div class="grid horses" id="horse-grid"></div>
+      <h3>Чабандестин кийими</h3>
+      <div class="sel-name" id="pick-outfit-name"></div>
+      <div class="grid outfits" id="outfit-grid"></div>
+      <p class="err" id="pick-err"></p>
+      <button class="btn btn-gold big wide" id="btn-join">🏇 ЖАРЫШКА КОШУЛУУ</button>
+    </div>
+  </section>
+
+  <!-- ============================ КҮТҮҮ ЗАЛЫ ============================ -->
+  <section class="screen" id="screen-lobby">
+    <div class="card panel lobby-card">
+      <div class="lobby-head">
+        <div>
+          <div class="muted">Оюн коду</div>
+          <div class="code-big" id="lobby-code">——————</div>
+        </div>
+        <div class="lobby-meta" id="lobby-meta"></div>
+      </div>
+      <div class="wait-msg"><span class="dots"></span> Мугалим жарышты баштаганча күтө туруңуз</div>
+      <ul class="players" id="lobby-players"></ul>
+      <button class="btn btn-ghost" id="btn-leave">Чыгуу</button>
+    </div>
+  </section>
+
+  <!-- ============================ ЖАРЫШ ============================ -->
+  <section class="screen" id="screen-race">
+    <div class="hud-top">
+      <div class="hud-chip place" id="hud-place">—</div>
+      <div class="progress" id="hud-progress"><div class="finish-flag">🏁</div></div>
+      <div class="hud-chip speed" id="hud-speed">⚡ ×1.0</div>
+      <button class="icon-btn" id="btn-cam" title="Камера">🎥</button>
+    </div>
+    <div class="hud-q-count" id="hud-qcount"></div>
+    <div class="banner hidden" id="race-banner"></div>
+
+    <div class="qpanel hidden" id="qpanel">
+      <div class="qtimer"><div id="qtimer-bar"></div></div>
+      <div class="qhead"><span id="q-num"></span><span id="q-sec"></span></div>
+      <div class="qtext" id="q-text"></div>
+      <div class="answers" id="q-answers"></div>
+      <div class="qfeedback" id="q-feedback"></div>
+    </div>
+
+    <aside class="teacher-race card hidden" id="teacher-race">
+      <h3>Жарыштын абалы</h3>
+      <div class="tq" id="t-question"></div>
+      <div class="muted" id="t-answered"></div>
+      <ol class="standings" id="t-standings"></ol>
+      <button class="btn btn-red wide" id="btn-stop">⏹ ЖАРЫШТЫ ТОКТОТУУ</button>
+    </aside>
+  </section>
+
+  <div id="countdown" class="hidden"><span></span></div>
+
+  <!-- ============================ ФИНАЛ ============================ -->
+  <div id="finish" class="overlay hidden">
+    <div class="confetti" id="confetti"></div>
+    <div class="finish-card card">
+      <div class="coin-icon"></div>
+      <h2 class="win-title">БАШ БАЙГЕНИ УТТУ!</h2>
+      <div class="winner-name" id="f-name"></div>
+      <div class="winner-meta" id="f-meta"></div>
+      <div class="me-result" id="f-me"></div>
+      <table class="table"><thead><tr><th>#</th><th>Чабандес</th><th>Ат</th><th>Туура</th></tr></thead><tbody id="f-table"></tbody></table>
+      <div class="saved" id="f-saved"></div>
+      <div class="row wrap" id="f-actions"></div>
+    </div>
+  </div>
+
+  <!-- ============================ МУГАЛИМ: КИРҮҮ ============================ -->
+  <section class="screen" id="screen-tlogin">
+    <div class="card panel narrow">
+      <button class="back" data-go="home">← Артка</button>
+      <h2>Мугалим бөлүмү</h2>
+      <form id="tlogin-form">
+        <label>Сырсөз
+          <input id="t-pass" type="password" required autocomplete="current-password">
+        </label>
+        <p class="err" id="tlogin-err"></p>
+        <button class="btn btn-red big wide" type="submit">КИРҮҮ</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============================ МУГАЛИМДИН ПАНЕЛИ ============================ -->
+  <section class="screen" id="screen-teacher">
+    <div class="card panel teacher-panel">
+      <div class="tp-head">
+        <button class="back" data-go="home">← Башкы бет</button>
+        <h2>Мугалимдин панели</h2>
+        <button class="btn btn-ghost small" id="btn-logout">Чыгуу</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="race">🏇 Жарыш</button>
+        <button class="tab" data-tab="questions">❓ Суроолор</button>
+        <button class="tab" data-tab="rating">🏆 Рейтинг</button>
+      </div>
+
+      <!-- Жарыш -->
+      <div class="tabpane" id="tab-race">
+        <form id="create-form" class="create-form">
+          <div class="row wrap">
+            <label class="grow">Класс
+              <div class="row"><select id="c-grade"></select><select id="c-letter"></select></div>
+            </label>
+            <label class="grow">Суроолордун саны
+              <select id="c-count">
+                <option>5</option><option selected>10</option><option>15</option><option>20</option><option>25</option><option>30</option>
+              </select>
+            </label>
+            <label class="grow">Жооп берүү убактысы
+              <select id="c-time">
+                <option value="10">10 сек</option><option value="15" selected>15 сек</option><option value="20">20 сек</option><option value="30">30 сек</option>
+              </select>
+            </label>
+            <label class="grow">Жарыштын узактыгы
+              <select id="c-duration">
+                <option value="auto" selected>Суроолорго жараша</option>
+                <option value="short">Кыска (~1,5 мүн)</option>
+                <option value="medium">Орто (~2,5 мүн)</option>
+                <option value="long">Узун (~4 мүн)</option>
+              </select>
+            </label>
+          </div>
+          <div class="hint" id="c-estimate"></div>
+          <label>Темалар <span class="muted">(бир же бир нечесин тандаңыз)</span></label>
+          <div class="topics" id="c-topics"></div>
+          <p class="err" id="create-err"></p>
+          <button class="btn btn-gold big wide" type="submit">✨ ЖАҢЫ ЖАРЫШ ТҮЗҮҮ</button>
+        </form>
+
+        <div id="room-box" class="hidden">
+          <div class="room-code-box">
+            <div>
+              <div class="muted">Оюн коду — окуучуларга айтыңыз</div>
+              <div class="code-big" id="t-code"></div>
+            </div>
+            <div class="room-info" id="t-roominfo"></div>
+          </div>
+          <div class="row between"><h3>Катышуучулар <span id="t-pcount"></span></h3><span class="muted" id="t-state"></span></div>
+          <ul class="players manage" id="t-players"></ul>
+          <p class="err" id="room-err"></p>
+          <div class="row wrap">
+            <button class="btn btn-gold big grow" id="btn-start">🏁 ЖАРЫШТЫ БАШТОО</button>
+            <button class="btn btn-blue" id="btn-watch">👁 Жарышты көрүү</button>
+            <button class="btn btn-ghost" id="btn-close-room">Бөлмөнү жабуу</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Суроолор -->
+      <div class="tabpane hidden" id="tab-questions">
+        <div class="row wrap">
+          <select id="q-topic" class="grow"></select>
+          <button class="btn btn-gold" id="btn-q-new">＋ Жаңы суроо</button>
+          <button class="btn btn-ghost small" id="btn-q-restore" title="Өчүрүлгөн баштапкы суроолорду кайтаруу">↺ Баштапкы суроолор</button>
+        </div>
+        <form id="q-form" class="q-form hidden">
+          <h3 id="q-form-title">Жаңы суроо</h3>
+          <textarea id="q-f-text" rows="2" maxlength="400" placeholder="Суроонун тексти"></textarea>
+          <div class="q-opts" id="q-f-opts"></div>
+          <p class="muted small-txt">Туура жоопту тегерекче менен белгилеңиз.</p>
+          <p class="err" id="q-err"></p>
+          <div class="row"><button class="btn btn-green" type="submit">Сактоо</button><button class="btn btn-ghost" type="button" id="btn-q-cancel">Жокко чыгаруу</button></div>
+        </form>
+        <div class="muted" id="q-count"></div>
+        <ul class="qlist" id="q-list"></ul>
+      </div>
+
+      <!-- Рейтинг -->
+      <div class="tabpane hidden" id="tab-rating">
+        <div data-leaderboard></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ ЖЫЙЫНТЫКТАР ============================ -->
+  <section class="screen" id="screen-results">
+    <div class="card panel wide-panel">
+      <button class="back" data-go="home">← Артка</button>
+      <h2>🏆 Жыйынтыктар</h2>
+      <div data-leaderboard></div>
+    </div>
+  </section>
+
+  <!-- ============================ ЭРЕЖЕ ============================ -->
+  <div id="rules" class="overlay hidden">
+    <div class="card panel rules-card">
+      <button class="close" data-close>✕</button>
+      <h2>📖 Оюндун эрежеси</h2>
+      <p><b>Тыйын эңмей</b> — кыргыз элинин байыркы ат оюну. Чабандес ат чаап баратып, жерде жаткан тыйынды эңкейип алат. Бул оюнда күлүгүңдүн ылдамдыгы — сенин тарыхты канчалык билгениңе байланыштуу!</p>
+      <ol>
+        <li>Мугалим жарыш түзүп, <b>6 орундуу код</b> берет.</li>
+        <li>Атыңды, классыңды жана кодду жазып, <b>күлүгүңдү</b> жана <b>кийимиңди</b> танда.</li>
+        <li>Бир жарышка <b>2ден 8ге чейин</b> окуучу катышат.</li>
+        <li>Мугалим «ЖАРЫШТЫ БАШТОО» баскычын басканда <b>3, 2, 1, БАШТА!</b> деген эсеп башталат.</li>
+        <li>Бардык оюнчуларга <b>бирдей суроолор</b> бирдей убакытта чыгат. Суроолор ар бир жарышта аралаш тартипте берилет.</li>
+        <li>✅ <b>Туура жооп</b> — атың ылдамдайт. Канчалык тез жооп берсең, ошончолук күчтүү ылдамдайт!</li>
+        <li>❌ <b>Туура эмес жооп</b> же жооп бербей калуу — атың жайлайт.</li>
+        <li>Финишке биринчи жеткен чабандес <b>ат үстүнөн эңкейип, жердеги алтын тыйынды эңип алат</b> жана <b>баш байгени</b> утат!</li>
+        <li>Интернет үзүлүп калса — баракты кайра ачсаң, жарышка өзүңдүн атың менен кайра кошуласың.</li>
+      </ol>
+      <button class="btn btn-gold wide" data-close>Түшүндүм!</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
