@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="g" cx="45%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#f5c542"/><stop offset="1" stop-color="#a8740d"/>
+    </radialGradient>
+  </defs>
+  <g fill="#ffd200">
+    <g id="ray"><path d="M100 4 L106 36 L94 36Z"/></g>
+    <use href="#ray" transform="rotate(18 100 100)"/><use href="#ray" transform="rotate(36 100 100)"/><use href="#ray" transform="rotate(54 100 100)"/>
+    <use href="#ray" transform="rotate(72 100 100)"/><use href="#ray" transform="rotate(90 100 100)"/><use href="#ray" transform="rotate(108 100 100)"/>
+    <use href="#ray" transform="rotate(126 100 100)"/><use href="#ray" transform="rotate(144 100 100)"/><use href="#ray" transform="rotate(162 100 100)"/>
+    <use href="#ray" transform="rotate(180 100 100)"/><use href="#ray" transform="rotate(198 100 100)"/><use href="#ray" transform="rotate(216 100 100)"/>
+    <use href="#ray" transform="rotate(234 100 100)"/><use href="#ray" transform="rotate(252 100 100)"/><use href="#ray" transform="rotate(270 100 100)"/>
+    <use href="#ray" transform="rotate(288 100 100)"/><use href="#ray" transform="rotate(306 100 100)"/><use href="#ray" transform="rotate(324 100 100)"/>
+    <use href="#ray" transform="rotate(342 100 100)"/>
+  </g>
+  <circle cx="100" cy="100" r="66" fill="url(#g)" stroke="#8a5a05" stroke-width="5"/>
+  <circle cx="100" cy="100" r="56" fill="none" stroke="#8a5a05" stroke-width="3"/>
+  <g fill="none" stroke="#8a5a05" stroke-width="5" stroke-linecap="round">
+    <clipPath id="c"><circle cx="100" cy="100" r="40"/></clipPath>
+    <circle cx="100" cy="100" r="40"/>
+    <g clip-path="url(#c)">
+      <path d="M60 78 Q100 92 140 78"/><path d="M60 100 Q100 114 140 100"/><path d="M60 122 Q100 136 140 122"/>
+      <path d="M78 60 Q92 100 78 140"/><path d="M100 60 Q114 100 100 140"/><path d="M122 60 Q136 100 122 140"/>
+    </g>
+  </g>
+</svg>
